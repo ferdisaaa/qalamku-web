@@ -1,352 +1,405 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Play, Menu, X } from 'lucide-react';
+import { useState } from 'react'
+import './LandingPage.css'
+import logo from '../assets/Logo Qalamku.png'
+import heroAnak from '../assets/foto aisyah.png'
+import kuisAnak from '../assets/foto ferdi.png'
+import chatbot from '../assets/Maskot.png'
 
-// Komponen pembungkus untuk animasi transisi halus saat di-scroll
-function RevealOnScroll({ children, delay = 0, className = '' }) {
-  const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef(null);
+// Ganti dengan link Play Store aplikasi kamu
+const PLAY_STORE_URL = '#'
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.12 }
-    );
+const NAV = [
+  { label: 'Fitur', href: '#fitur' },
+  { label: 'Cara Belajar', href: '#cara-belajar' },
+  { label: 'Room & Lencana', href: '#room' },
+  { label: 'Unduh', href: '#unduh' },
+]
 
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
+const FEATURES = [
+  { icon: 'book', title: 'Membaca Iqro', text: 'Jilid 1 dan 2 dengan suara tiap huruf, halaman demi halaman.' },
+  { icon: 'pencil', title: 'Menulis', text: 'Menulis huruf di layar. Tulisan dinilai dan anak dapat bintang.' },
+  { icon: 'target', title: 'Kuis', text: 'Sepuluh level huruf sambung, jawab dengan suara.' },
+  { icon: 'trophy', title: 'Room', text: 'Papan peringkat skor Kuis supaya belajar terasa seperti bermain.' },
+]
 
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
+const STATS = [
+  { value: '2', title: 'Jilid Iqro', text: 'Jilid 1 dan 2', color: 'green' },
+  { value: '10', title: 'Level Kuis', text: 'huruf sambung', color: 'orange' },
+  { value: '28', title: 'Huruf Hijaiyah', text: 'dengan suara', color: 'orange' },
+  { value: '3', title: 'Cara Belajar', text: 'membaca, menulis, kuis', color: 'green' },
+]
+
+const RANKS = {
+  week: [
+    { rank: 1, name: 'Fatimah', score: 950 },
+    { rank: 2, name: 'Zahra', score: 820 },
+    { rank: 3, name: 'Umar', score: 760 },
+    { rank: 4, name: 'Hasan', score: 640 },
+    { rank: 5, name: 'Khadijah', score: 580 },
+    { rank: 6, name: 'Yusuf', score: 470 },
+    { rank: 9, name: 'Aisyah (kamu)', score: 310, me: true },
+  ],
+  all: [
+    { rank: 1, name: 'Zahra', score: 4200 },
+    { rank: 2, name: 'Fatimah', score: 3950 },
+    { rank: 3, name: 'Hasan', score: 3400 },
+    { rank: 4, name: 'Umar', score: 3100 },
+    { rank: 5, name: 'Yusuf', score: 2600 },
+    { rank: 6, name: 'Khadijah', score: 2350 },
+    { rank: 9, name: 'Aisyah (kamu)', score: 1500, me: true },
+  ],
 }
 
-export default function LandingPage({ hideNavbar = false }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const BADGES = [
+  { icon: 'book', title: 'Lancar Membaca Iqro 1', text: 'Selesaikan Iqro 1', done: true, color: 'orange' },
+  { icon: 'pencil', title: 'Tulisan Rapi', text: 'Dapat bintang 3', done: true, color: 'green' },
+  { icon: 'lock', title: 'Lancar Membaca Iqro 2', text: 'Selesaikan Iqro 2', progress: 12 },
+  { icon: 'lock', title: 'Ahli Huruf Awal', text: 'Kuis level 1–3, level 2 dari 3', progress: 66 },
+  { icon: 'lock', title: 'Ahli Huruf Tengah', text: 'Kuis level 4–6' },
+  { icon: 'lock', title: 'Ahli Huruf Akhir', text: 'Kuis level 7–8' },
+  { icon: 'lock', title: 'Ahli Menyambung', text: 'Kuis level 9–10' },
+]
 
-  const navItems = [
-    { label: 'HOME', href: '#home', active: true },
-    { label: 'CARA BELAJAR', href: '#cara-belajar' },
-    { label: 'HARGA', href: '#harga' },
-    { label: 'FAQ', href: '#faq' },
-    { label: 'KONTAK', href: '#kontak' },
-  ];
+const SAFETY = [
+  { title: 'Keamanan anak', text: 'Tanpa iklan dan tanpa obrolan dengan orang asing. Akun dikelola orang tua.' },
+  { title: 'Privasi', text: 'Kami hanya menyimpan nama panggilan, email orang tua, dan kemajuan belajar. Isi kebijakan masih draf.' },
+  { title: 'Syarat pengguna', text: 'Aplikasi gratis untuk belajar Iqro. Syarat lengkap masih draf dan perlu ditinjau tim.' },
+]
 
-  const phoneFeatures = [
-    {
-      title: 'Membaca Iqro',
-      subtitle: 'Jilid 1 dan 2, ada suara',
-      bgColor: 'bg-[#F78C38]',
-    },
-    {
-      title: 'Menulis',
-      subtitle: 'Tulis di layar, dapat bintang',
-      bgColor: 'bg-[#44C97E]',
-    },
-    {
-      title: 'Kuis',
-      subtitle: '10 level huruf sambung',
-      bgColor: 'bg-[#9A6DF2]',
-    },
-  ];
+const FOOTER_LINKS = [
+  {
+    title: 'Eksplorasi',
+    links: [
+      { label: 'Membaca Iqro', href: '#fitur' },
+      { label: 'Menulis huruf', href: '#fitur' },
+      { label: 'Kuis huruf sambung', href: '#cara-belajar' },
+      { label: 'Room peringkat', href: '#room' },
+    ],
+  },
+  {
+    title: 'Dukungan',
+    links: [
+      { label: 'Pusat bantuan', href: '#' },
+      { label: 'Kebijakan privasi', href: '#' },
+      { label: 'Syarat dan ketentuan', href: '#' },
+      { label: 'Hubungi kami', href: '#' },
+    ],
+  },
+]
+
+const ICONS = {
+  lock: <path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3" />,
+  book: <path d="M12 6c-2-1.5-5-2-9-1.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7 0-9 1.5Zm0 0v14" />,
+  pencil: <path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Zm11-14 3 3" />,
+  target: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1.2" />
+    </>
+  ),
+  trophy: <path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 2H4c0 3 1.5 4.5 4.2 5M16 6h4c0 3-1.5 4.5-4.2 5M12 13v4m-4 3h8m-7 0 1-3h4l1 3" />,
+}
+
+function Icon({ name }) {
+  return (
+    <svg className="lp-icon" viewBox="0 0 24 24" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
+  )
+}
+
+function PlayButton() {
+  return (
+    <a href={PLAY_STORE_URL} className="lp-play">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#00d2ff" d="M4 3v18l9-9z" />
+        <path fill="#00f076" d="M4 3l13 7-4 2z" />
+        <path fill="#ffce00" d="M17 10l4 2-4 2-4-2z" />
+        <path fill="#ff3a44" d="M4 21l13-7-4-2z" />
+      </svg>
+      <span>
+        <small>DAPATKAN DI</small>
+        Google Play
+      </span>
+    </a>
+  )
+}
+
+export default function LandingPage() {
+  const [period, setPeriod] = useState('week')
+  const ranks = RANKS[period]
+  const topScore = ranks[0].score
+  const earned = BADGES.filter((b) => b.done).length
 
   return (
-    <div className="bg-[#FFF4C8] text-[#2B193D] font-sans overflow-x-hidden selection:bg-[#FFD028] selection:text-[#2B193D]">
-      {/* Animasi mengambang halus untuk dekorasi latar */}
-      <style>{`
-        @keyframes floatSlow {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-8px); }
-        }
-        .animate-float-slow {
-          animation: floatSlow 4.5s ease-in-out infinite;
-        }
-        .animate-float-delayed {
-          animation: floatSlow 5.5s ease-in-out 1.5s infinite;
-        }
-      `}</style>
+    <div className="lp">
+      <header className="lp-header">
+        <div className="lp-container lp-nav">
+          <a href="#" className="lp-brand">
+            <img src={logo} alt="" />
+            <span>Qalamku</span>
+          </a>
+          <nav>
+            {NAV.map((item) => (
+              <a key={item.label} href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+        </div>
+      </header>
 
-      {/* ================= NAVBAR (Hanya tampil jika dibuka terpisah) ================= */}
-      {!hideNavbar && (
-        <header className="sticky top-0 z-50 bg-[#FFF4C8]/95 backdrop-blur-sm">
-          <div className="max-w-6xl mx-auto px-6 md:px-10 h-20 flex items-center justify-between">
-            {/* Logo Qalamku */}
-            <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-9 h-9 rounded-full bg-[#CBE7DB] border-2 border-[#2B193D] transition-transform duration-300 group-hover:scale-105" />
-              <span className="text-xl font-extrabold tracking-tight text-[#2B193D]">
-                Qalamku
-              </span>
-            </Link>
+      <main>
+        <section className="lp-container lp-hero">
+          <div>
+            <span className="lp-pill">Aplikasi belajar Iqro untuk anak</span>
+            <h1>
+              Belajar Iqro
+              <br />
+              jadi lebih
+              <br />
+              <span className="lp-underline">menyenangkan</span>
+            </h1>
+            <p className="lp-lead">
+              Membaca huruf hijaiyah dengan suara, menulis di layar, lalu bermain kuis untuk
+              mengumpulkan bintang. Untuk anak, ditemani orang tua.
+            </p>
 
-            {/* Menu Navigasi Desktop */}
-            <nav className="hidden lg:flex items-center gap-8">
-              {navItems.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  className={`relative py-1.5 text-xs font-extrabold tracking-wider transition-opacity ${
-                    item.active
-                      ? 'text-[#2B193D]'
-                      : 'text-[#2B193D]/75 hover:opacity-70'
-                  }`}
-                >
-                  {item.label}
-                  {item.active && (
-                    <span className="absolute left-0 right-0 -bottom-0.5 h-[2.5px] rounded-full bg-[#2B193D]" />
-                  )}
-                </a>
-              ))}
-            </nav>
-
-            {/* Tombol Aksi Kanan */}
-            <div className="hidden sm:flex items-center gap-3.5">
-              <Link
-                to="/login"
-                className="px-6 py-2 rounded-full border-2 border-[#2B193D] text-xs font-extrabold tracking-wider text-[#2B193D] hover:bg-[#2B193D] hover:text-[#FFF4C8] transition-colors duration-200"
-              >
-                MASUK
-              </Link>
-              <a
-                href="#harga"
-                className="px-6 py-2.5 rounded-full bg-[#FFD028] text-xs font-extrabold text-[#2B193D] shadow-[0_3px_0_#E2B214] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
-              >
-                Download App
+            <div className="lp-actions">
+              <PlayButton />
+              <a href="#cara-belajar" className="lp-how">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
+                  <path d="M10 8.5v7l5.5-3.5z" fill="currentColor" />
+                </svg>
+                Lihat cara kerjanya
               </a>
             </div>
 
-            {/* Tombol Hamburger Mobile */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl border-2 border-[#2B193D] text-[#2B193D]"
-              aria-label="Toggle Menu"
-            >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+            <div className="lp-info">
+              <div>
+                <small>Iqro Jilid 1 dan 2</small>
+                <strong>2 Jilid</strong>
+                <span>dengan suara tiap huruf</span>
+              </div>
+              <div>
+                <small>Kuis huruf sambung</small>
+                <strong>10 Level</strong>
+                <span>jawab dengan suara</span>
+              </div>
+            </div>
           </div>
 
-          {/* Dropdown Menu Mobile */}
-          {mobileMenuOpen && (
-            <div className="lg:hidden bg-[#FFF4C8] border-b-2 border-[#2B193D]/15 px-6 pb-6 pt-2 space-y-4">
-              <div className="flex flex-col gap-3">
-                {navItems.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs font-extrabold tracking-wider text-[#2B193D] py-1"
-                  >
-                    {item.label}
-                  </a>
+          <div className="lp-visual">
+            <div className="lp-circle" />
+            <div className="lp-frame">
+              <img src={heroAnak} alt="Anak perempuan menunjukkan aplikasi Qalamku" />
+            </div>
+            <div className="lp-badge">
+              <i>★</i>
+              <span>
+                Bintang
+                <strong>+12</strong>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-container lp-section" id="fitur">
+          <div className="lp-heading">
+            <h2>
+              Cara yang lebih mudah
+              <br />
+              untuk <span className="lp-highlight">belajar Iqro</span>
+            </h2>
+            <p>
+              Empat bagian yang saling melengkapi, dari mengenal huruf sampai bermain bersama
+              teman. Dirancang untuk cara belajar anak.
+            </p>
+          </div>
+
+          <div className="lp-cards">
+            {FEATURES.map((f) => (
+              <article key={f.title} className="lp-card">
+                <Icon name={f.icon} />
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+                <span className="lp-arrow" aria-hidden="true">↗</span>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="lp-container lp-showcase" id="cara-belajar">
+          <figure className="lp-photo">
+            <img src={kuisAnak} alt="Anak laki-laki menjawab kuis huruf" />
+            <figcaption>
+              <h3>Ucapkan huruf ini</h3>
+              <p>Anak menjawab Kuis dengan suaranya sendiri.</p>
+            </figcaption>
+          </figure>
+
+          <div className="lp-stats">
+            {STATS.map((s) => (
+              <div key={s.title} className={`lp-stat lp-${s.color}`}>
+                <strong>{s.value}</strong>
+                <b>{s.title}</b>
+                <span>{s.text}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="lp-container lp-compete" id="room">
+          <h2>
+            Bersaing sehat, kumpulkan
+            <br />
+            <span className="lp-highlight">lencana</span>
+          </h2>
+
+          <div className="lp-boards">
+            <div className="lp-room">
+              <div className="lp-room-head">
+                <h3>Room Kuis</h3>
+                <div className="lp-tabs">
+                  <button type="button" className={period === 'week' ? 'active' : ''} onClick={() => setPeriod('week')}>
+                    Minggu ini
+                  </button>
+                  <button type="button" className={period === 'all' ? 'active' : ''} onClick={() => setPeriod('all')}>
+                    Semua waktu
+                  </button>
+                </div>
+              </div>
+              <p>Peringkat dari skor Kuis huruf sambung. Posisi anak selalu terlihat di bawah.</p>
+
+              <ol>
+                {ranks.map((r) => (
+                  <li key={r.name} className={r.me ? 'me' : `rank-${r.rank}`}>
+                    <i>{r.rank}</i>
+                    <div>
+                      <b>{r.name}</b>
+                      <span className="lp-bar">
+                        <span style={{ width: `${(r.score / topScore) * 100}%` }} />
+                      </span>
+                    </div>
+                    <strong>{r.score}</strong>
+                  </li>
                 ))}
-              </div>
-              <div className="flex items-center gap-3 pt-2">
-                <Link
-                  to="/login"
-                  className="flex-1 text-center py-2.5 rounded-full border-2 border-[#2B193D] text-xs font-extrabold text-[#2B193D]"
-                >
-                  MASUK
-                </Link>
-                <a
-                  href="#harga"
-                  className="flex-1 text-center py-2.5 rounded-full bg-[#FFD028] text-xs font-extrabold text-[#2B193D] shadow-[0_3px_0_#E2B214]"
-                >
-                  Download App
-                </a>
-              </div>
+              </ol>
+              <small>Contoh data untuk gambaran tampilan.</small>
             </div>
-          )}
-        </header>
-      )}
 
-      {/* ================= HERO SECTION (qalamku-landing 1) ================= */}
-      <section className="relative pt-3">
-        {/* Pola Bergerigi (Zigzag) Pembatas Atas Pink */}
-        <div
-          className="w-full h-3.5 overflow-hidden"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpolygon points='14,0 28,14 0,14' fill='%23F9B8D3'/%3E%3C/svg%3E")`,
-            backgroundRepeat: 'repeat-x',
-            backgroundPosition: 'left bottom',
-          }}
-        />
-
-        {/* Area Utama Pink dengan Potongan Diagonal di Bawah */}
-        <div className="relative bg-[#F499BE] pt-12 pb-28 md:pt-16 md:pb-36 overflow-hidden">
-          {/* Dekorasi Huruf Hijaiyah & Bentuk Geometris Latar */}
-          <div aria-hidden="true" className="pointer-events-none select-none">
-            {/* Setengah lingkaran peach di kiri bawah */}
-            <div className="absolute -left-6 bottom-24 w-24 h-12 bg-[#F7A683] rounded-t-full rotate-32ity-90" />
-
-            {/* Lingkaran lembut di tengah */}
-            <div className="hidden md:block absolute left-[44%] top-[44%] w-16 h-16 rounded-full bg-[#FBC4DC]/80 animate-float-slow" />
-
-            {/* Huruf-huruf Hijaiyah transparan */}
-            <span className="absolute left-[4%] top-[42%] text-3xl md:text-4xl font-bold text-[#FAD2E4]/75 animate-float-slow">
-              د
-            </span>
-            <span className="absolute left-[31%] top-[33%] text-4xl md:text-5xl font-bold text-[#FAD2E4]/75 animate-float-delayed">
-              ي
-            </span>
-            <span className="absolute left-[14%] bottom-[16%] text-4xl md:text-5xl font-bold text-[#FAD2E4]/75 animate-float-slow">
-              ح
-            </span>
-            <span className="hidden sm:block absolute left-[44%] top-[16%] text-4xl md:text-5xl font-bold text-[#FAD2E4]/75 animate-float-delayed">
-              ث
-            </span>
-            <span className="hidden sm:block absolute left-[52%] top-[14%] text-4xl md:text-5xl font-bold text-[#FAD2E4]/75 animate-float-slow">
-              ط
-            </span>
-            <span className="hidden md:block absolute left-[44%] top-[32%] text-4xl md:text-5xl font-bold text-[#FAD2E4]/75 animate-float-delayed">
-              ل
-            </span>
-            <span className="hidden md:block absolute left-[58%] top-[46%] text-3xl md:text-4xl font-bold text-[#FAD2E4]/75 animate-float-slow">
-              و
-            </span>
-            <span className="hidden md:block absolute left-[45%] top-[59%] text-4xl md:text-5xl font-bold text-[#FAD2E4]/75 animate-float-delayed">
-              م
-            </span>
-            <span className="hidden md:block absolute left-[49%] bottom-[18%] text-4xl md:text-5xl font-bold text-[#FAD2E4]/75 animate-float-slow">
-              ظ
-            </span>
-            <span className="hidden lg:block absolute right-[2%] top-[35%] text-4xl font-bold text-[#FAD2E4]/75 animate-float-delayed">
-              ث
-            </span>
-            <span className="hidden lg:block absolute right-[2%] top-[56%] text-4xl font-bold text-[#FAD2E4]/75 animate-float-slow">
-              ط
-            </span>
-          </div>
-
-          {/* Konten Utama Hero */}
-          <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Kolom Kiri: Headline & CTA */}
-            <div className="lg:col-span-7 space-y-6">
-              <RevealOnScroll delay={50}>
-                <h1 className="text-4xl sm:text-5xl md:text-[54px] font-black leading-[1.12] tracking-tight text-[#2B193D]">
-                  Belajar Iqro jadi
-                  <br />
-                  lebih
-                  <br />
-                  menyenangkan
-                </h1>
-              </RevealOnScroll>
-
-              <RevealOnScroll delay={150}>
-                <p className="text-base md:text-[17px] leading-relaxed text-[#3D2554] max-w-md font-medium">
-                  Membaca huruf hijaiyah dengan suara, menulis di layar, lalu
-                  bermain kuis untuk mengumpulkan bintang. Untuk anak, ditemani
-                  orang tua.
-                </p>
-              </RevealOnScroll>
-
-              <RevealOnScroll delay={250}>
-                <div className="pt-2 flex flex-wrap items-center gap-5">
-                  <a
-                    href="#harga"
-                    className="px-8 py-3.5 rounded-full bg-[#FFD028] text-sm font-extrabold text-[#2B193D] shadow-[0_4px_0_#E2B214] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
-                  >
-                    Mulai belajar
-                  </a>
-
-                  <a
-                    href="#cara-belajar"
-                    className="inline-flex items-center gap-2.5 text-sm font-extrabold text-[#2B193D] hover:opacity-75 transition-opacity group"
-                  >
-                    <span className="w-6 h-6 rounded-full border-2 border-[#2B193D] flex items-center justify-center group-hover:scale-105 transition-transform">
-                      <Play size={11} className="fill-[#2B193D] ml-0.5" />
-                    </span>
-                    Lihat cara kerjanya
-                  </a>
+            <div className="lp-medals">
+              <div className="lp-medals-head">
+                <div className="lp-ring">
+                  <svg viewBox="0 0 80 80" aria-hidden="true">
+                    <circle cx="40" cy="40" r="35" />
+                    <circle cx="40" cy="40" r="35" pathLength="100" />
+                  </svg>
+                  <strong>{earned}/{BADGES.length}</strong>
+                  <span>lencana</span>
                 </div>
-              </RevealOnScroll>
-            </div>
+                <div>
+                  <h3>Lencana</h3>
+                  <p>Tiap kemajuan belajar membuka lencana baru. Sisanya tinggal dikejar satu per satu.</p>
+                </div>
+              </div>
 
-            {/* Kolom Kanan: Mockup UI Aplikasi Mobile Qalamku */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <RevealOnScroll delay={200}>
-                <div className="w-67.5 sm:w-71.25 bg-[#FFF4C8] border-4 border-[#2B193D] rounded-[36px] p-4 shadow-[0_18px_38px_rgba(43,25,61,0.14)] transition-transform duration-500 hover:-translate-y-1.5">
-                  {/* Header Dalam Ponsel */}
-                  <div className="flex items-center gap-3 pt-1 pb-4">
-                    <div className="w-9 h-9 rounded-full bg-[#F8D5E6] border-2 border-[#2B193D] flex items-center justify-center text-xs font-extrabold text-[#2B193D]">
-                      A
-                    </div>
-                    <div className="leading-tight">
-                      <p className="text-[10px] font-medium text-[#5A436E]">
-                        Selamat datang,
-                      </p>
-                      <p className="text-xs font-extrabold text-[#2B193D]">
-                        Halo, Aisyah!
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Subjudul Pilihan Belajar */}
-                  <p className="text-[10px] font-semibold text-[#4A355C] mb-2.5">
-                    Mau belajar apa hari ini?
-                  </p>
-
-                  {/* 3 Kartu Fitur Showcase */}
-                  <div className="space-y-2.5">
-                    {phoneFeatures.map((feat) => (
-                      <div
-                        key={feat.title}
-                        className={`${feat.bgColor} rounded-xl px-3.5 py-3 flex items-center justify-between text-white shadow-xs`}
-                      >
-                        <div>
-                          <h3 className="text-xs font-extrabold leading-snug">
-                            {feat.title}
-                          </h3>
-                          <p className="text-[9px] text-white/90 mt-0.5">
-                            {feat.subtitle}
-                          </p>
-                        </div>
-                        <div className="w-10 h-5 rounded-full bg-white shrink-0" />
+              <ul>
+                {BADGES.map((b) => {
+                  const locked = !b.done && !b.progress
+                  return (
+                    <li key={b.title} className={locked ? 'locked' : ''}>
+                      <i className={b.color}>
+                        <Icon name={b.icon} />
+                      </i>
+                      <div>
+                        <b>{b.title}</b>
+                        <span>{b.text}</span>
+                        {b.progress && (
+                          <span className="lp-bar">
+                            <span style={{ width: `${b.progress}%` }} />
+                          </span>
+                        )}
                       </div>
-                    ))}
-                  </div>
-
-                  {/* Ruang Kosong & Navigasi Bawah Ponsel */}
-                  <div className="mt-24 pt-3 flex items-center justify-around text-[9px] font-bold text-[#6E5882]">
-                    <span className="px-4 py-1 rounded-full bg-[#F7B2D0] text-[#2B193D] font-extrabold">
-                      Beranda
-                    </span>
-                    <span>Room</span>
-                    <span>Profil</span>
-                  </div>
-                </div>
-              </RevealOnScroll>
+                      <em className={b.done ? 'done' : b.progress ? 'going' : ''}>
+                        {b.done ? '✓ Didapat' : b.progress ? `${b.progress}%` : 'Belum'}
+                      </em>
+                    </li>
+                  )
+                })}
+              </ul>
             </div>
           </div>
+        </section>
 
-          {/* Potongan Diagonal Bawah Transisi ke Section Berikutnya (#FFF4C8) */}
-          <div
-            aria-hidden="true"
-            className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none"
-          >
-            <svg
-              viewBox="0 0 1440 120"
-              preserveAspectRatio="none"
-              className="w-full h-14 sm:h-20 md:h-24 block"
-            >
-              <polygon points="0,120 1440,20 1440,120" fill="#FFF4C8" />
-            </svg>
+        <section className="lp-container lp-safety">
+          <h2>Aman untuk anak, tenang untuk orang tua</h2>
+          <div className="lp-safety-cards">
+            {SAFETY.map((s) => (
+              <article key={s.title}>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="lp-container lp-cta" id="unduh">
+          <div>
+            <small>Gabung bersama Qalamku</small>
+            <h2>Mulai belajar Iqro hari ini, gratis</h2>
+            <p>Unduh Qalamku dan temani anak membaca, menulis, lalu bermain kuis.</p>
+          </div>
+          <PlayButton />
+          <svg className="lp-spark" viewBox="0 0 100 40" aria-hidden="true">
+            <path d="M5 12l22 22M52 0v22M98 12L76 34" />
+          </svg>
+        </section>
+      </main>
+
+      <footer className="lp-footer">
+        <div className="lp-container">
+          <div className="lp-foot-grid">
+            <div>
+              <div className="lp-foot-brand">
+                <img src={logo} alt="" />
+                <span>Qalamku</span>
+              </div>
+              <p className="lp-foot-about">
+                Aplikasi belajar Iqro dan huruf hijaiyah untuk anak, aman dan ditemani orang tua.
+              </p>
+            </div>
+
+            {FOOTER_LINKS.map((col) => (
+              <div key={col.title}>
+                <h3>{col.title}</h3>
+                <ul>
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+
+            <form onSubmit={(e) => e.preventDefault()}>
+              <h3>Tetap terhubung</h3>
+              <input type="email" placeholder="Email orang tua..." aria-label="Email orang tua" />
+            </form>
+          </div>
+
+          <div className="lp-foot-bottom">
+            <span>© 2026 Qalamku. Belajar Iqro bersama, dari rumah.</span>
+            <span>Dibuat oleh Mahasiswa Teknik Informatika</span>
           </div>
         </div>
-      </section>
+      </footer>
+
+      <button type="button" className="lp-chat">
+        <span>Tanya Qalamku</span>
+        <img src={chatbot} alt="" />
+      </button>
     </div>
-  );
+  )
 }
