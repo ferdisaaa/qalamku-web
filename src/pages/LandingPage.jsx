@@ -3,7 +3,7 @@ import './LandingPage.css'
 import logo from '../assets/Logo Qalamku.png'
 import heroAnak from '../assets/foto aisyah.png'
 import kuisAnak from '../assets/foto ferdi.png'
-import chatbot from '../assets/Maskot.png'
+import ChatBot from './ChatBot'
 
 // Ganti dengan link Play Store aplikasi kamu
 const PLAY_STORE_URL = '#'
@@ -396,10 +396,7 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      <button type="button" className="lp-chat">
-        <span>Tanya Qalamku</span>
-        <img src={chatbot} alt="" />
-      </button>
+      <ChatBot />
     </div>
   )
 }

@@ -24,11 +24,11 @@ body { margin: 0; display: block; }
 
 /* Navbar */
 .lp-header { border-bottom: 1px solid #e6e4dc; }
-.lp-nav { display: flex; align-items: center; min-height: 58px; }
-.lp-brand { display: flex; align-items: center; gap: 10px; width: 285px; font-size: 18px; font-weight: 800; }
+.lp-nav { display: flex; align-items: center; min-height: 68px; }
+.lp-brand { display: flex; align-items: center; gap: 10px; width: 285px; font-size: 24px; font-weight: 800; }
 .lp .lp-brand { color: var(--green); }
-.lp-brand img { width: 36px; height: 36px; object-fit: contain; }
-.lp-nav nav { display: flex; flex-wrap: wrap; gap: 24px; font-size: 13px; font-weight: 500; }
+.lp-brand img { width: 46px; height: 46px; object-fit: contain; }
+.lp-nav nav { display: flex; flex-wrap: wrap; gap: 24px; font-size: 13px; font-weight: 700; }
 .lp-nav nav a:hover { color: var(--green); }
 
 /* Hero */
