@@ -215,3 +215,58 @@ body { margin: 0; display: block; }
 .lp h1 { line-height: 1.15; letter-spacing: -0.5px; }
 .lp-pill { margin-bottom: 4px; }
 .lp .lp-lead { margin-top: 28px; }
+
+/* Footer */
+.lp-foot-brand { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: #fff; }
+.lp-foot-brand img { width: 44px; height: 30px; padding: 2px; object-fit: contain; background: #e6e4da; }
+
+/* Logo footer disamakan dengan header */
+.lp-footer .lp-foot-brand {
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.lp-footer .lp-foot-brand img {
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
+/* Navbar tetap terlihat saat di-scroll */
+.lp .lp-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #f9f8f3;
+}
+
+/* Supaya judul bagian tidak tertutup navbar saat menu diklik */
+.lp section[id] {
+  scroll-margin-top: 96px;
+}
+
+@media (max-width: 760px) {
+  .lp section[id] {
+    scroll-margin-top: 130px;
+  }
+}
+
+/* Foto hero sesuai desain */
+.lp .lp-frame {
+  aspect-ratio: 595 / 675;
+}
+
+.lp .lp-frame img {
+  position: absolute;
+  top: -4.3%;
+  left: -4.5%;
+  width: 101.9%;
+  height: 115.9%;
+  max-width: none;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: none;
+}
