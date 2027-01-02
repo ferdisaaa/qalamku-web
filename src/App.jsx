@@ -3,6 +3,8 @@ import LandingPage from './pages/LandingPage';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 import LoginPage from './pages/admin/LoginPage';
 import DashboardPage from './pages/admin/DashboardPage';
+import JilidPage from './pages/admin/JilidPage';
+import HalamanPage from './pages/admin/HalamanPage';
 import UsersPage from './pages/admin/UsersPage';
 import RolesPage from './pages/admin/RolesPage';
 
@@ -19,6 +21,22 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={ADMIN_ROLES}>
               <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/jilid"
+          element={
+            <ProtectedRoute allowedRoles={ADMIN_ROLES}>
+              <JilidPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/halaman"
+          element={
+            <ProtectedRoute allowedRoles={ADMIN_ROLES}>
+              <HalamanPage />
             </ProtectedRoute>
           }
         />

@@ -1,107 +1,123 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
-import { clearSession, getStoredUser } from '../../services/authService';
+import { clearSession } from '../../services/authService';
 import { getRoles } from '../../services/roleService';
 import { getUsers } from '../../services/userService';
 
 export default function DashboardPage() {
-    const navigate = useNavigate();
-    const user = getStoredUser();
+  const navigate = useNavigate();
+  const [counts, setCounts] = useState({ users: '-', roles: '-' });
 
-    const [roleCount, setRoleCount] = useState('-');
-    const [userCount, setUserCount] = useState('-');
+  useEffect(() => {
+    let active = true;
 
-    useEffect(() => {
-        let active = true;
+    async function loadSummary() {
+      const [rolesRes, usersRes] = await Promise.allSettled([
+        getRoles(),
+        getUsers({ page: 1, limit: 1 }),
+      ]);
 
-        async function loadSummary() {
-            const [rolesRes, usersRes] = await Promise.allSettled([
-                getRoles(),
-                getUsers({ page: 1, limit: 1 }),
-            ]);
+      if (!active) return;
 
-            if (!active) return;
+      const authFailed = [rolesRes, usersRes].some(
+        (r) =>
+          r.status === 'rejected' &&
+          (r.reason?.status === 401 || r.reason?.status === 403),
+      );
+      if (authFailed) {
+        clearSession();
+        navigate('/login', { replace: true });
+        return;
+      }
 
-            const authFailed = [rolesRes, usersRes].some(
-                (r) =>
-                    r.status === 'rejected' &&
-                    (r.reason?.status === 401 || r.reason?.status === 403),
-            );
-            if (authFailed) {
-                clearSession();
-                navigate('/login', { replace: true });
-                return;
-            }
+      const rCount =
+        rolesRes.status === 'fulfilled'
+          ? String(
+              (Array.isArray(rolesRes.value)
+                ? rolesRes.value
+                : rolesRes.value?.data || []
+              ).length,
+            )
+          : '-';
 
-            if (rolesRes.status === 'fulfilled') {
-                const list = Array.isArray(rolesRes.value)
-                    ? rolesRes.value
-                    : rolesRes.value?.data || [];
-                setRoleCount(String(list.length));
-            }
+      const uCount =
+        usersRes.status === 'fulfilled'
+          ? String(
+              usersRes.value?.meta?.total ??
+                (Array.isArray(usersRes.value?.data)
+                  ? usersRes.value.data.length
+                  : 0),
+            )
+          : '-';
 
-            if (usersRes.status === 'fulfilled') {
-                const total =
-                    usersRes.value?.meta?.total ??
-                    (Array.isArray(usersRes.value?.data)
-                        ? usersRes.value.data.length
-                        : 0);
-                setUserCount(String(total));
-            }
-        }
+      setCounts({ users: uCount, roles: rCount });
+    }
 
-        loadSummary();
-        return () => {
-            active = false;
-        };
-    }, [navigate]);
+    loadSummary();
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
 
-    return (
-        <AdminLayout
-            title="Dashboard Admin Qalamku"
-            subtitle={`Selamat datang, ${user?.fullName || user?.email || 'Admin'}.`}
+  return (
+    <AdminLayout title="Dasbor">
+      <h2 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#1F2A2A] mb-6">
+        Selamat datang di panel admin
+      </h2>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <Link
+          to="/dashboard/users"
+          className="group bg-white rounded-2xl border border-[#E6E3DA] hover:border-[#2F7A6B] p-6 transition-colors"
         >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <Link
-                    to="/dashboard/users"
-                    className="group bg-white rounded-2xl border-2 border-[#2B193D] shadow-[0_4px_0_#2B193D] p-6 hover:-translate-y-0.5 transition-all"
-                >
-                    <div className="flex items-start justify-between gap-4">
-                        <div className="w-11 h-11 rounded-xl bg-[#CBE7DB] border-2 border-[#2B193D] flex items-center justify-center">
-                            <Users size={22} />
-                        </div>
-                        <span className="text-3xl font-extrabold">{userCount}</span>
-                    </div>
-                    <h2 className="text-base font-extrabold mt-4">Manajemen User</h2>
-                    <p className="text-sm text-[#2B193D]/70 mt-1">
-                        Cari, filter, tambah, ubah role/level, dan nonaktifkan akun user.
-                    </p>
-                    <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold group-hover:translate-x-1 transition-transform">
-                        Kelola User <ArrowRight size={14} />
-                    </div>
-                </Link>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-[#4A5552]">
+              Progres pengguna
+            </p>
+            <ArrowRight
+              size={16}
+              className="text-[#2F7A6B] group-hover:translate-x-0.5 transition-transform"
+            />
+          </div>
+          <p className="mt-3 text-3xl font-extrabold text-[#1F2A2A]">
+            {counts.users}
+          </p>
+          <p className="mt-1.5 text-xs text-[#6E7673]">
+            Jumlah akun terdaftar dari server
+          </p>
+        </Link>
 
-                <Link
-                    to="/dashboard/roles"
-                    className="group bg-white rounded-2xl border-2 border-[#2B193D] shadow-[0_4px_0_#2B193D] p-6 hover:-translate-y-0.5 transition-all"
-                >
-                    <div className="flex items-start justify-between gap-4">
-                        <div className="w-11 h-11 rounded-xl bg-[#FFD028] border-2 border-[#2B193D] flex items-center justify-center">
-                            <ShieldCheck size={22} />
-                        </div>
-                        <span className="text-3xl font-extrabold">{roleCount}</span>
-                    </div>
-                    <h2 className="text-base font-extrabold mt-4">Manajemen Role</h2>
-                    <p className="text-sm text-[#2B193D]/70 mt-1">
-                        Atur role kustom untuk platform. Role bawaan admin dan user terkunci.
-                    </p>
-                    <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold group-hover:translate-x-1 transition-transform">
-                        Kelola Role <ArrowRight size={14} />
-                    </div>
-                </Link>
-            </div>
-        </AdminLayout>
-    );
+        <Link
+          to="/dashboard/roles"
+          className="group bg-white rounded-2xl border border-[#E6E3DA] hover:border-[#2F7A6B] p-6 transition-colors"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-[#4A5552]">Kelola admin</p>
+            <ArrowRight
+              size={16}
+              className="text-[#2F7A6B] group-hover:translate-x-0.5 transition-transform"
+            />
+          </div>
+          <p className="mt-3 text-3xl font-extrabold text-[#1F2A2A]">
+            {counts.roles}
+          </p>
+          <p className="mt-1.5 text-xs text-[#6E7673]">
+            Jumlah role terdaftar dari server
+          </p>
+        </Link>
+      </div>
+
+      <div className="bg-white rounded-2xl border-2 border-dashed border-[#CFCBBE] min-h-[300px] px-6 py-16 flex flex-col items-center justify-center text-center">
+        <h3 className="text-xl sm:text-[22px] font-bold text-[#1F2A2A]">
+          Data jilid &amp; halaman masih kosong
+        </h3>
+        <p className="mt-2.5 text-sm sm:text-base text-[#4A5552] max-w-md leading-relaxed">
+          Data jilid dan halaman akan tampil di sini setelah master data diinput
+          melalui backend.
+        </p>
+      </div>
+    </AdminLayout>
+  );
 }

@@ -44,7 +44,10 @@ export default function ProtectedRoute({ children, allowedRoles = ['admin'] }) {
 
     if (status === 'checking') {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[#FAF6E8] text-[#2B193D] font-semibold">
+            <div
+                className="min-h-screen flex items-center justify-center bg-[#FAF8F2] text-[#1F2A2A] font-semibold"
+                style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+            >
                 Memverifikasi sesi...
             </div>
         );
